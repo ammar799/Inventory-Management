@@ -29,15 +29,15 @@ app.use(
     )
 );
 app.use(flashMiddleware);
-
+const { flashMiddleware } = require("./middleware/flashMiddleware");
 
 
 // Routes
 const authRoutes = require("./routes/authRoutes");
-const { flashMiddleware } = require("./middleware/flashMiddleware");
+const productRoutes = require("./routes/productsRoutes");
 
 app.use("/api/auth", authRoutes);
-
+app.use("/api/products", productRoutes);
 // Start the server
 app.listen(5000, () => {
   console.log("Server is running on port 5000");
