@@ -1,0 +1,44 @@
+const express = require("express");
+const cors = require("cors"); // it is used to allow cross-origin requests from the frontend to the backend
+const helemt = require("helmet"); // it is used to set various HTTP headers to help protect the app from some well-known web vulnerabilities by setting appropriate HTTP headers.
+const rateLimit = require("express-rate-limit"); // it is used to limit repeated requests to public APIs and/or endpoints such as password reset. It helps to protect against brute-force attacks and denial-of-service attacks by limiting the number of requests that can be made to a particular endpoint within a specified time frame.
+const sessions = require("sessions");
+const flash = require("connect-flash");
+const flashMiddleware = require("./middleware/flashMiddleware")
+const app = express();
+
+// Middleware
+app.use(express.json());
+app.use(cors());
+app.use(helemt());
+const limiter = rateLimit({
+  windowMs: 15 * 60 * 1000, // 15 minutes
+  max: 100, // limit each IP to 100 requests per windowMs
+});
+app.use(limiter);
+
+
+// using sessions
+app.use(
+    session(
+        {
+            secret:"abc",
+            resave:false,
+            saveUninitialized : false
+        }
+    )
+);
+app.use(flashMiddleware);
+
+
+
+// Routes
+const authRoutes = require("./routes/authRoutes");
+const { flashMiddleware } = require("./middleware/flashMiddleware");
+
+app.use("/api/auth", authRoutes);
+
+// Start the server
+app.listen(5000, () => {
+  console.log("Server is running on port 5000");
+});
