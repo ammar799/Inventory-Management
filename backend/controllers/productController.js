@@ -1,4 +1,5 @@
 const Product = require("../models/product");
+const { create } = require("../models/user");
 
 exports.createProduct = async (req,res) => {
     try{
@@ -13,11 +14,28 @@ exports.createProduct = async (req,res) => {
 // get all products
 exports.getAllProducts = async (req,res) =>{
     try{
-        const products = await Product.find();
-        return res.render("products",{products});
+      const limit = 10;
+      const query = {};
+      // if cursor exists
+      if(req.query.cursor){
+        query._id = {$lt:req.query.cursor};
+      }
+      const products = await Product.find(query).sort({createdAt:-1}).limit(limit);
+
+      // get next cursor
+      let nextCursor = null;
+
+      if(products.length === limit){
+        nextCursor = products[products.length - 1]._id;
+      }
+      return res.render("products", {
+        products,
+        nextCursor,
+      });
+
     }catch(error){
         req.flash("error", error.message);
-        return res.redirect("/");
+        return res.redirect("/products");
     }
 }
 // get single products

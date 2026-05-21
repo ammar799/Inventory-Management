@@ -61,6 +61,6 @@ const productSchema = new mongoose.Schema({
 }
 );
 productSchema.index({ name: "text", category: "text", brand: "text" });
-
+productSchema.index({ createdAt: -1, _id: -1 });
 const Product = mongoose.model("Product", productSchema);
 module.exports = Product;
