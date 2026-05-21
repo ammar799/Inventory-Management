@@ -65,45 +65,12 @@ backend/
 ├── utils/
 ├── server.js
 
----
 
-# Installation
-
-## Clone Repository
-
-```bash
-git clone <repo-link>
-```
-
-## Install Dependencies
-
-```bash
-cd backend
-npm install
-```
-
-## Run Server
-
-```bash
-npm start
-```
-
----
-
-# API Routes
-
-## Authentication
-
-- POST /api/auth/signup
-- POST /api/auth/login
-
----
 
 # Team Members
 
-- Ammar
-- Frontend Team
-- Backend Team
+- Frontend Team : Harsh And Dhameem
+- Backend : Ammar
 
 ---
 
