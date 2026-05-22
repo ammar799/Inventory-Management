@@ -107,3 +107,24 @@ exports.deleteProduct = async (req, res) => {
     return res.redirect("/products");
   }
 };
+
+// Search Products
+exports.searchProducts = async (req,res) => {
+  try{
+    const {keyword, category} = req.query;
+    const query = {};
+    if(keyword){
+      query.$text = {$search: keyword};
+    };
+    if(category){
+      query.category = category;
+    }
+    const products = await Product.find(query);
+    return res.render("products", {
+      products,
+    });
+  } catch (error) {
+    req.flash("error", error.message);
+    return res.redirect("/products");
+  }
+}
