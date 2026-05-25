@@ -35,7 +35,9 @@ const { flashMiddleware } = require("./middleware/flashMiddleware");
 // Routes
 const authRoutes = require("./routes/authRoutes");
 const productRoutes = require("./routes/productsRoutes");
+const inventoryRoutes = require("./routes/inventoryRoutes");
 
+app.use("/api/inventory", inventoryRoutes);
 app.use("/api/auth", authRoutes);
 app.use("/api/products", productRoutes);
 // Start the server
