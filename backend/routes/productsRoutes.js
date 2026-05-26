@@ -1,9 +1,9 @@
 const {createProduct, getAllproducts, getSingleProduct, updateProduct, deleteProduct, searchProducts} = require("../controllers/productController");
-
+const {validateProduct} = require("../middleware/validationMiddleware");
 const express = require("express");
 const router = express.Router();
 
-router.post("/", createProduct);
+router.post("/", validateProduct, createProduct);
 router.get("/", getAllproducts);
 router.get("/:id", getSingleProduct);
 router.put("/:id", updateProduct);

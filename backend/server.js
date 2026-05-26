@@ -6,9 +6,13 @@ const sessions = require("sessions");
 const flash = require("connect-flash");
 const flashMiddleware = require("./middleware/flashMiddleware")
 const app = express();
+const connectDB = require("./config/db");
+const {connectRedis} = require("./config/redis");
 
 // Middleware
 app.use(express.json());
+connectDB();
+connectRedis();
 app.use(cors());
 app.use(helemt());
 const limiter = rateLimit({

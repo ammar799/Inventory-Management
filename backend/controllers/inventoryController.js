@@ -4,6 +4,12 @@ const Product = require("../models/Product");
 const Order = require("../models/Order");
 const InventoryLedger = require("../models/InventoryLedger");
 const Payment = require("../models/Payment");
+const {logStockUpdate} = require("../utils/logger");
+
+logStockUpdate(
+  `Stock updated for product ${product._id}`
+);
+
 
 const createOrder = async (req, res) => {
   const session = await mongoose.startSession();

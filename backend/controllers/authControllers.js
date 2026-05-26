@@ -1,7 +1,9 @@
 // this file is to handle the authentication related operations like login, register, logout etc.
 const User = require("../models/user");
 const bcrypt = require("bcrypt"); // for hashing the password
+const {logLoginAttempt} = require("../utils/logger");
 
+logLoginAttempt(`User login success`);
 
 // register a new user
 module.exports.signUp = async(req, res) => {
