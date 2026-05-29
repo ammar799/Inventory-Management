@@ -1,5 +1,5 @@
 const mongoose = require("mongoose");
-const {logTransaction} = require("../utils/logger");
+const {logTransaction} = require("../logs/utils/logger");
 const Product = require("../models/product");
 const Order = require("../models/order");
 const InventoryLedger = require("../models/inventoryLedger");

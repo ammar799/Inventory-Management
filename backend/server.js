@@ -2,9 +2,9 @@ const express = require("express");
 const cors = require("cors"); // it is used to allow cross-origin requests from the frontend to the backend
 const helemt = require("helmet"); // it is used to set various HTTP headers to help protect the app from some well-known web vulnerabilities by setting appropriate HTTP headers.
 const rateLimit = require("express-rate-limit"); // it is used to limit repeated requests to public APIs and/or endpoints such as password reset. It helps to protect against brute-force attacks and denial-of-service attacks by limiting the number of requests that can be made to a particular endpoint within a specified time frame.
-const sessions = require("sessions");
+const session = require("express-session");
 const flash = require("connect-flash");
-const flashMiddleware = require("./middleware/flashMiddleware")
+const {flashMiddleware} = require("./middleware/flashMiddleware")
 const app = express();
 const connectDB = require("./config/db");
 const {connectRedis} = require("./config/redis");
@@ -33,7 +33,7 @@ app.use(
     )
 );
 app.use(flashMiddleware);
-const { flashMiddleware } = require("./middleware/flashMiddleware");
+//const { flashMiddleware } = require("./middleware/flashMiddleware");
 
 
 // Routes

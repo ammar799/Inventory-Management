@@ -38,5 +38,5 @@ const ledger = new mongoose.Schema({
 },
 {timestamps: true},
 );
-const Ledger = mongoose.model("Ledger", ledger);
+const Ledger = mongoose.models.Ledger || mongoose.model("Ledger", ledger);
 module.exports = Ledger;

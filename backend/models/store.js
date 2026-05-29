@@ -30,5 +30,5 @@ const storeSchema = new mongoose.Schema({
     timestamps: true
 }
 );
-const Store = mongoose.model("Store", storeSchema);
+const Store = mongoose.models.Store || mongoose.model("Store", storeSchema);
 module.exports = Store;

@@ -36,5 +36,4 @@ const orderItemSchema = new mongoose.Schema(
         timestamps: true
     }
 );
-const OrderItem = mongoose.model("OrderItem", orderItemSchema);
-module.exports = OrderItem;
+module.exports = orderItemSchema;

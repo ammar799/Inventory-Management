@@ -4,12 +4,11 @@ const Product = require("../models/Product");
 const Order = require("../models/Order");
 const InventoryLedger = require("../models/InventoryLedger");
 const Payment = require("../models/Payment");
-const {logStockUpdate} = require("../utils/logger");
+const { logStockUpdate } = require("../logs/utils/logger");
 
-logStockUpdate(
-  `Stock updated for product ${product._id}`
-);
-
+// logStockUpdate(
+//   `Stock updated for product ${product._id}`
+// );
 
 const createOrder = async (req, res) => {
   const session = await mongoose.startSession();
@@ -17,12 +16,7 @@ const createOrder = async (req, res) => {
   try {
     session.startTransaction();
 
-    const {
-      customerName,
-      items,
-      paymentMethod,
-      paidAmount,
-    } = req.body;
+    const { customerName, items, paymentMethod, paidAmount } = req.body;
 
     if (!items || items.length === 0) {
       throw new Error("Order items are required");
@@ -39,9 +33,7 @@ const createOrder = async (req, res) => {
 
       // STOCK VALIDATION
       if (product.stock < item.quantity) {
-        throw new Error(
-          `Insufficient stock for ${product.name}`
-        );
+        throw new Error(`Insufficient stock for ${product.name}`);
       }
 
       totalAmount += product.price * item.quantity;
@@ -56,9 +48,8 @@ const createOrder = async (req, res) => {
           status: "Completed",
         },
       ],
-      { session }
+      { session },
     );
-
 
     for (const item of items) {
       const product = await Product.findById(item.product).session(session);
@@ -67,6 +58,7 @@ const createOrder = async (req, res) => {
       product.stock -= item.quantity;
 
       await product.save({ session });
+      logStockUpdate(`Stock updated for product ${product._id}`);
 
       // CREATE INVENTORY LEDGER ENTRY
       await InventoryLedger.create(
@@ -80,7 +72,7 @@ const createOrder = async (req, res) => {
             note: "Stock deducted after order",
           },
         ],
-        { session }
+        { session },
       );
     }
 
@@ -93,7 +85,7 @@ const createOrder = async (req, res) => {
           paymentStatus: "PAID",
         },
       ],
-      { session }
+      { session },
     );
 
     await session.commitTransaction();
@@ -105,9 +97,7 @@ const createOrder = async (req, res) => {
       message: "Order created successfully",
       order: order[0],
     });
-
   } catch (error) {
-
     await session.abortTransaction();
 
     session.endSession();

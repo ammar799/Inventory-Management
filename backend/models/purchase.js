@@ -47,7 +47,5 @@ const purchaseOrderSchema = new mongoose.Schema(
   }
 );
 
-module.exports = mongoose.model(
-  "PurchaseOrder",
-  purchaseOrderSchema
-);
+const PurchaseOrder = mongoose.models.PurchaseOrder || mongoose.model("PurchaseOrder", purchaseOrderSchema);
+module.exports = PurchaseOrder;
