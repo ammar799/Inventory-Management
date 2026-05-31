@@ -1,6 +1,6 @@
 const mongoose = require("mongoose");
 
-const Product = require("../models/Product");
+const Inventory = require("../models/Inventory");
 const Order = require("../models/Order");
 const InventoryLedger = require("../models/InventoryLedger");
 const Payment = require("../models/Payment");
@@ -25,18 +25,18 @@ const createOrder = async (req, res) => {
     let totalAmount = 0;
 
     for (const item of items) {
-      const product = await Product.findById(item.product).session(session);
+      const inventory = await Inventory.findOne({product: item.product}).populate("product").session(session);
 
-      if (!product) {
-        throw new Error("Product not found");
+      if (!inventory) {
+        throw new Error("Inventory item not found");
       }
 
       // STOCK VALIDATION
-      if (product.stock < item.quantity) {
-        throw new Error(`Insufficient stock for ${product.name}`);
+      if (inventory.stock < item.quantity) {
+        throw new Error(`Insufficient stock for ${inventory.name}`);
       }
 
-      totalAmount += product.price * item.quantity;
+      totalAmount += inventory.price * item.quantity;
     }
 
     const order = await Order.create(
@@ -52,22 +52,22 @@ const createOrder = async (req, res) => {
     );
 
     for (const item of items) {
-      const product = await Product.findById(item.product).session(session);
+      const inventory = await Inventory.findOne({product: item.product}).session(session);
 
       // DECREASE STOCK
-      product.stock -= item.quantity;
+      inventory.stock -= item.quantity;
 
-      await product.save({ session });
-      logStockUpdate(`Stock updated for product ${product._id}`);
+      await inventory.save({ session });
+      logStockUpdate(`Stock updated for inventory item ${inventory._id}`);
 
       // CREATE INVENTORY LEDGER ENTRY
       await InventoryLedger.create(
         [
           {
-            product: product._id,
+            product: inventory._id,
             action: "SALE",
             quantity: item.quantity,
-            stockAfter: product.stock,
+            stockAfter: inventory.stock,
             referenceId: order[0]._id,
             note: "Stock deducted after order",
           },

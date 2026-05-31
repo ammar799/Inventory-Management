@@ -11,7 +11,7 @@ const inventorySchema = new mongoose.Schema({
         ref: 'Store',
         required: true
     },
-    quantity: {
+    stock: {
         type: Number,
         default: 0
     },

@@ -32,7 +32,8 @@ app.use(
         }
     )
 );
-app.use(flashMiddleware);
+// app.use(flash());
+// app.use(flashMiddleware);
 //const { flashMiddleware } = require("./middleware/flashMiddleware");
 
 

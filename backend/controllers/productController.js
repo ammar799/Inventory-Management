@@ -4,11 +4,14 @@ const { create } = require("../models/user");
 exports.createProduct = async (req,res) => {
     try{
         await Product.create(req.body);
-        req.flash("sucess", "Product Created");
+        req.flash("success", "Product Created");
         return res.redirect("/products");
     }catch(error){
         req.flash("error", error.message);
-        return res.redirect("/products");
+        return res.status(400).json({
+          success: false,
+          message: error.message,
+        });
     }
 }
 // get all products
@@ -28,14 +31,14 @@ exports.getAllProducts = async (req,res) =>{
       if(products.length === limit){
         nextCursor = products[products.length - 1]._id;
       }
-      return res.render("products", {
-        products,
-        nextCursor,
-      });
+      return res.status(200).json(products);
 
     }catch(error){
         req.flash("error", error.message);
-        return res.redirect("/products");
+        return res.status(400).json({
+          success: false,
+          message: error.message,
+        });
     }
 }
 // get single products
@@ -46,16 +49,20 @@ exports.getSingleProduct = async (req, res) => {
     if (!product) {
       req.flash("error", "Product not found");
 
-      return res.redirect("/products");
+      return res.status(404).json({
+        message: "Product not found",
+      });
     }
 
-    return res.render("singleProduct", {
+    return res.status(200).json({
       product,
     });
   } catch (error) {
     req.flash("error", error.message);
 
-    return res.redirect("/products");
+    return res.status(400).json({
+      error: error.message,
+    });
   }
 };
 
@@ -74,16 +81,22 @@ exports.updateProduct = async (req, res) => {
     if (!product) {
       req.flash("error", "Product not found");
 
-      return res.redirect("/products");
+      return res.status(404).json({
+        error: "Product not found",
+      });
     }
 
     req.flash("success", "Product updated successfully");
 
-    return res.redirect("/products");
+    return res.status(200).json({
+      product,
+    });
   } catch (error) {
     req.flash("error", error.message);
 
-    return res.redirect("/products");
+    return res.status(400).json({
+      message: error.message,
+    });
   }
 };
 
@@ -95,16 +108,22 @@ exports.deleteProduct = async (req, res) => {
     if (!product) {
       req.flash("error", "Product not found");
 
-      return res.redirect("/products");
+      return res.status(404).json({
+        message: "Product not found",
+      });
     }
 
     req.flash("success", "Product deleted successfully");
 
-    return res.redirect("/products");
+    return res.status(200).json({
+      message: "Product deleted successfully",
+    });
   } catch (error) {
     req.flash("error", error.message);
 
-    return res.redirect("/products");
+    return res.status(400).json({
+      message: error.message,
+    });
   }
 };
 
@@ -120,11 +139,13 @@ exports.searchProducts = async (req,res) => {
       query.category = category;
     }
     const products = await Product.find(query);
-    return res.render("products", {
+    return res.status(200).json({
       products,
     });
   } catch (error) {
     req.flash("error", error.message);
-    return res.redirect("/products");
+    return res.status(400).json({
+      error: error.message,
+    });
   }
 }
