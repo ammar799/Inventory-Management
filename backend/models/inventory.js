@@ -27,5 +27,8 @@ const inventorySchema = new mongoose.Schema({
 {    timestamps: true
 });
 inventorySchema.index({ product: 1, store: 1 }, { unique: true });
-const Inventory = mongoose.model("Inventory", inventorySchema);
+const Inventory =
+  mongoose.models.Inventory ||
+  mongoose.model("Inventory", inventorySchema);
+
 module.exports = Inventory;

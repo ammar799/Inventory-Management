@@ -1,4 +1,7 @@
 const {createProduct, getAllProducts, getSingleProduct, updateProduct, deleteProduct, searchProducts} = require("../controllers/productController");
+console.log({
+    createProduct, getAllProducts, getSingleProduct, updateProduct, deleteProduct, searchProducts
+});
 const {validateProduct} = require("../middleware/validationMiddleware");
 const express = require("express");
 const router = express.Router();
