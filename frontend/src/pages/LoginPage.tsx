@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Navigate } from "react-router-dom";
+import { Link, Navigate } from "react-router-dom";
 import { useAuthStore } from "../store/authStore";
 
 export default function LoginPage() {
@@ -55,6 +55,12 @@ export default function LoginPage() {
         <button disabled={loading} className="btn-primary mt-6 w-full">
           {loading ? "Signing in..." : "Login"}
         </button>
+        <p className="mt-4 text-center text-sm text-slate-500">
+          New employee?{" "}
+          <Link to="/signup" className="text-cyan-600 hover:underline">
+            Register account
+          </Link>
+        </p>
       </form>
     </div>
   );
