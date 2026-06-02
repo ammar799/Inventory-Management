@@ -1,18 +1,25 @@
-const jwt = require('jsonwebtoken');
+const jwt = require("jsonwebtoken");
+const User = require("../models/user");
 
-const protect = (req, res, next) => {
-    const token = req.headers.authorization;
+const protect = async(req, res, next) => {
+  const authHeader = req.headers.authorization;
 
-    if(!token) {
-        return res.status(401).json({ message: 'Not authorized, no token' });
-    }
+  if (!authHeader) {
+    return res.status(401).json({
+      message: "Not authorized, no token",
+    });
+  }
 
-    try {
-        const decoded = jwt.verify(token, "My_Secret_Key");
-        req.user = decoded;
-        next();
-    } catch (error) {
-        return res.status(401).json({ message: 'Not authorized, invalid token' });
-    }
+  const token = authHeader.startsWith("Bearer ")
+    ? authHeader.split(" ")[1]
+    : authHeader;
+
+  try {
+    const decoded = jwt.verify(token, process.env.JWT_SECRET);
+    req.user = await User.findById(decoded.id);
+    next();
+  } catch (error) {
+    return res.status(401).json({ message: "Not authorized, invalid token" });
+  }
 };
 module.exports = { protect };
