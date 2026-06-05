@@ -109,6 +109,31 @@ const createOrder = async (req, res) => {
   }
 };
 
+
+const getAlerts = async (req, res) => {
+  try {
+    const alerts = await Inventory.find({
+      $expr: {
+        $lte: ["$stock", "$reorderLevel"],
+      },
+    }).populate("product");
+
+    const formatted = alerts.map((item) => ({
+      id: item._id,
+      name: item.product?.name,
+      stock: item.stock,
+      reorderPoint: item.reorderLevel,
+    }));
+
+    res.status(200).json(formatted);
+  } catch (error) {
+    res.status(500).json({
+      message: error.message,
+    });
+  }
+};
+
 module.exports = {
   createOrder,
+  getAlerts
 };

@@ -4,7 +4,7 @@ const bcrypt = require("bcrypt"); // for hashing the password
 const { logLoginAttempt } = require("../logs/utils/logger");
 const jwt = require("jsonwebtoken"); // for generating the token
 
-logLoginAttempt(`User login success`);
+
 
 // register a new user
 module.exports.signUp = async (req, res) => {
@@ -34,17 +34,25 @@ module.exports.signUp = async (req, res) => {
 // login a user
 module.exports.logIn = async (req, res) => {
   try {
+    console.log("controllers loaded")
     const { email, password } = req.body;
+    console.log(`Login attempt for email: ${email}`);
 
     // hash the password and compare it with the stored password
+    const hash = await bcrypt.hash(password,10);
     const user = await User.findOne({ email });
+    console.log(`User found: ${user ? "Yes" : "No"}`);
 
     if (!user) {
       return res.status(400).json({ message: "Invalid email" });
     }
-    const isMatch = await bcrypt.compare(password, user.password);
+    // const isMatch = await bcrypt.compare(password, user.password);
 
-    if (!isMatch) {
+    console.log("Entered Password:", password);
+    console.log("Stored Hash:", user.password);
+    // console.log("Match Result:", isMatch);
+
+    if (hash === user.password) {
       return res.status(400).json({ message: "Invalid password" });
     }
     const token = jwt.sign(

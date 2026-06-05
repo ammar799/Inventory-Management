@@ -5,6 +5,34 @@ const Order = require("../models/order");
 const InventoryLedger = require("../models/inventoryLedger");
 
 logTransaction("Order Created successfully");
+
+
+const getAllOrders = async (req, res) => {
+  try {
+    const orders = await Order.find()
+      .populate("customer")
+      .sort({ createdAt: -1 });
+
+    const formattedOrders = orders.map((order) => ({
+      id: order._id,
+      orderNo: order.orderNumber,
+      customer: order.customer?.name || "Walk-in Customer",
+      paymentMethod: order.paymentMethod,
+      total: order.totalAmount,
+      status: order.paymentStatus,
+      createdAt: order.createdAt,
+    }));
+
+    return res.status(200).json(formattedOrders);
+  } catch (error) {
+    return res.status(500).json({
+      success: false,
+      message: error.message,
+    });
+  }
+};
+
+
 const createOrder = async (req, res) => {
   const session = await mongoose.startSession();
 
@@ -109,5 +137,5 @@ const createOrder = async (req, res) => {
 };
 
 module.exports = {
-  createOrder,
+  createOrder,getAllOrders
 };

@@ -8,6 +8,7 @@ const {flashMiddleware} = require("./middleware/flashMiddleware")
 const app = express();
 const connectDB = require("./config/db");
 const {connectRedis} = require("./config/redis");
+require("dotenv").config();
 
 // Middleware
 app.use(express.json());
@@ -41,10 +42,14 @@ app.use(
 const authRoutes = require("./routes/authRoutes");
 const productRoutes = require("./routes/productsRoutes");
 const inventoryRoutes = require("./routes/inventoryRoutes");
+const dashboardRoutes = require("./routes/dashboardRoutes");
+const orderRoutes = require("./routes/orderRoutes");
 
 app.use("/api/inventory", inventoryRoutes);
 app.use("/api/auth", authRoutes);
 app.use("/api/products", productRoutes);
+app.use("/api/dashboard", dashboardRoutes);
+app.use("/api/orders", orderRoutes);
 // Start the server
 app.listen(5000, () => {
   console.log("Server is running on port 5000");
