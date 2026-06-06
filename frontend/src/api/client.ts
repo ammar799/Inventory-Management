@@ -28,7 +28,10 @@ api.interceptors.request.use((config) => {
 export const authApi = {
   login: async (email: string, password: string): Promise<User> => {
     const { data } = await api.post("/auth/login", { email, password });
-    return data;
+    return {
+      ...data.user,
+      token: data.token,
+    };
   },
   signup: async (payload: {
     name: string;
@@ -38,7 +41,10 @@ export const authApi = {
     storeId: string;
   }): Promise<User> => {
     const { data } = await api.post("/auth/signup", payload);
-    return data;
+    return {
+      ...data.user,
+      token: data.token,
+    };
   },
 };
 

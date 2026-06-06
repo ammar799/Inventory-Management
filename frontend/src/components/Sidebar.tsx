@@ -5,6 +5,7 @@ import {
   PackageSearch,
   Receipt,
   Settings,
+  User,
 } from "lucide-react";
 import { NavLink } from "react-router-dom";
 import { useAuthStore } from "../store/authStore";
@@ -78,4 +79,5 @@ export default function Sidebar() {
       </nav>
     </aside>
   );
+  
 }
