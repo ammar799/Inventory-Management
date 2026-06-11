@@ -9,17 +9,36 @@ export default function DashboardPage() {
   const [summary, setSummary] = useState<DashboardSummary | null>(null);
   const [orders, setOrders] = useState<Order[]>([]);
   const [alerts, setAlerts] = useState<InventoryAlert[]>([]);
+  const [error, setError] = useState("");
 
   useEffect(() => {
     const load = async () => {
-      const [summaryRes, orderRes, alertRes] = await Promise.all([
-        dashboardApi.getSummary(),
-        orderApi.getAll(),
-        inventoryApi.getAlerts(),
-      ]);
-      setSummary(summaryRes);
-      setOrders(orderRes);
-      setAlerts(alertRes);
+      try {
+        const summaryRes = await dashboardApi.getSummary();
+        setSummary(summaryRes);
+      } catch {
+        setError("Dashboard summary not available yet.");
+        setSummary({
+          totalSales: 0,
+          totalOrders: 0,
+          lowStockCount: 0,
+          activeCashiers: 0,
+        });
+      }
+
+      try {
+        const orderRes = await orderApi.getAll();
+        setOrders(orderRes);
+      } catch {
+        setOrders([]);
+      }
+
+      try {
+        const alertRes = await inventoryApi.getAlerts();
+        setAlerts(alertRes);
+      } catch {
+        setAlerts([]);
+      }
     };
     load();
   }, []);
@@ -35,6 +54,12 @@ export default function DashboardPage() {
           Live retail overview across sales, orders, and inventory
         </p>
       </section>
+
+      {error && (
+        <div className="rounded-xl bg-amber-50 px-4 py-3 text-sm text-amber-700">
+          ⚠️ {error} Some backend routes may not be ready yet.
+        </div>
+      )}
 
       <section className="grid gap-4 lg:grid-cols-4">
         <StatCard
@@ -75,14 +100,22 @@ export default function DashboardPage() {
                 </tr>
               </thead>
               <tbody>
-                {orders.map((order) => (
-                  <tr key={order.id} className="border-t border-slate-200">
-                    <td className="py-3 font-medium">{order.orderNo}</td>
-                    <td className="py-3">{order.customer}</td>
-                    <td className="py-3 capitalize">{order.paymentMethod}</td>
-                    <td className="py-3">{formatCurrency(order.total)}</td>
+                {orders.length === 0 ? (
+                  <tr>
+                    <td colSpan={4} className="py-6 text-center text-slate-400">
+                      No orders yet
+                    </td>
                   </tr>
-                ))}
+                ) : (
+                  orders.map((order) => (
+                    <tr key={order.id} className="border-t border-slate-200">
+                      <td className="py-3 font-medium">{order.orderNo}</td>
+                      <td className="py-3">{order.customer}</td>
+                      <td className="py-3 capitalize">{order.paymentMethod}</td>
+                      <td className="py-3">{formatCurrency(order.total)}</td>
+                    </tr>
+                  ))
+                )}
               </tbody>
             </table>
           </div>
@@ -91,14 +124,18 @@ export default function DashboardPage() {
         <div className="card p-5">
           <h2 className="text-lg font-bold">Low Stock</h2>
           <div className="mt-4 space-y-3">
-            {alerts.map((alert) => (
-              <div key={alert.id} className="rounded-2xl bg-amber-50 p-4">
-                <h3 className="font-semibold text-amber-900">{alert.name}</h3>
-                <p className="mt-1 text-sm text-amber-700">
-                  Stock {alert.stock} · Reorder point {alert.reorderPoint}
-                </p>
-              </div>
-            ))}
+            {alerts.length === 0 ? (
+              <p className="text-sm text-slate-400">No alerts at this time</p>
+            ) : (
+              alerts.map((alert) => (
+                <div key={alert.id} className="rounded-2xl bg-amber-50 p-4">
+                  <h3 className="font-semibold text-amber-900">{alert.name}</h3>
+                  <p className="mt-1 text-sm text-amber-700">
+                    Stock {alert.stock} · Reorder point {alert.reorderPoint}
+                  </p>
+                </div>
+              ))
+            )}
           </div>
         </div>
       </section>

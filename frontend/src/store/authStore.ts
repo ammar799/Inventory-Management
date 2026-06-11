@@ -15,14 +15,18 @@ export const useAuthStore = create<AuthState>((set) => ({
 
   login: async (email, password) => {
     set({ loading: true });
-    const user = await authApi.login(email, password);
-
-    sessionStorage.setItem("pos-auth",JSON.stringify({state: { user }}) )
-    //console.log("Logged in user:", user);
-    set({ user, loading: false });
+    try {
+      const user = await authApi.login(email, password);
+      if (user?.token) localStorage.setItem("pos-token", user.token);
+      set({ user, loading: false });
+    } catch (err) {
+      set({ loading: false });
+      throw err;
+    }
   },
+
   logout: () => {
-    sessionStorage.removeItem("pos-auth");
+    authApi.logout();
     set({ user: null });
   },
 }));
