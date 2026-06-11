@@ -12,10 +12,17 @@ interface AuthState {
 export const useAuthStore = create<AuthState>((set) => ({
   user: null,
   loading: false,
+
   login: async (email, password) => {
     set({ loading: true });
     const user = await authApi.login(email, password);
+
+    sessionStorage.setItem("pos-auth",JSON.stringify({state: { user }}) )
+    //console.log("Logged in user:", user);
     set({ user, loading: false });
   },
-  logout: () => set({ user: null }),
+  logout: () => {
+    sessionStorage.removeItem("pos-auth");
+    set({ user: null });
+  },
 }));

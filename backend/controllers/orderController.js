@@ -126,12 +126,14 @@ const createOrder = async (req, res) => {
     });
   } catch (error) {
     await session.abortTransaction();
+    console.error("Error creating order:", error);
 
     session.endSession();
 
     return res.status(500).json({
       success: false,
       message: error.message,
+      error,
     });
   }
 };

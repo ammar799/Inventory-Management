@@ -3,7 +3,8 @@ const { create } = require("../models/user");
 
 exports.createProduct = async (req,res) => {
     try{
-        await Product.create(req.body);
+      console.log("Creating Product with data:", req.body);
+        const product = await Product.create(req.body);
         //req.flash("success", "Product Created");
         return res.status(201).json({
           success: true,

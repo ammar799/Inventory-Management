@@ -2,6 +2,8 @@ const jwt = require("jsonwebtoken");
 const User = require("../models/user");
 
 const protect = async(req, res, next) => {
+  console.log("=== PROTECT MIDDLEWARE ===");
+  console.log("Authorization Header:", req.headers.authorization);
   const authHeader = req.headers.authorization;
 
   if (!authHeader) {
