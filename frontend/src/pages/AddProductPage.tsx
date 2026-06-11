@@ -31,15 +31,29 @@ export default function AddProductPage() {
     try {
       setLoading(true);
       await productApi.create({
-        name: form.name,
-        sku: form.sku,
-        barcode: form.barcode,
-        category: form.category,
-        price: parseFloat(form.price),
-        stock: parseInt(form.stock, 10),
-        taxRate: parseFloat(form.taxRate),
-        discountPercent: parseFloat(form.discountPercent),
-      });
+      name: form.name,
+      category: form.category,
+    basePrice: parseFloat(form.price),
+    taxRate: parseFloat(form.taxRate),
+
+    variants: [
+    {
+      sku: form.sku,
+      barcode: form.barcode,
+      price: parseFloat(form.price),
+    },
+  ],
+});
+      // await productApi.create({
+      //   name: form.name,
+      //   sku: form.sku,
+      //   barcode: form.barcode,
+      //   category: form.category,
+      //   price: parseFloat(form.price),
+      //   stock: parseInt(form.stock, 10),
+      //   taxRate: parseFloat(form.taxRate),
+      //   discountPercent: parseFloat(form.discountPercent),
+      // });
       navigate("/products");
     } catch (err: unknown) {
       const message =
