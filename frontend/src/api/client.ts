@@ -8,19 +8,14 @@ import type {
 } from "../types";
 
 const api = axios.create({
-  //baseURL: import.meta.env.VITE_API_URL || "http://localhost:5000/api",
+  baseURL: import.meta.env.VITE_API_URL || "http://localhost:5000/api",
   headers: { "Content-Type": "application/json" },
 });
 
-// Attach JWT token to every request automatically
 api.interceptors.request.use((config) => {
-  const raw = sessionStorage.getItem("pos-auth");
-  if (raw) {
-    try {
-      const parsed = JSON.parse(raw);
-      const token = parsed?.state?.user?.token;
-      if (token) config.headers["Authorization"] = `Bearer ${token}`;
-    } catch (_) {}
+  const token = localStorage.getItem("pos-token");
+  if (token) {
+    config.headers.Authorization = `Bearer ${token}`;
   }
   return config;
 });
@@ -28,8 +23,10 @@ api.interceptors.request.use((config) => {
 export const authApi = {
   login: async (email: string, password: string): Promise<User> => {
     const { data } = await api.post("/auth/login", { email, password });
+    if (data?.token) localStorage.setItem("pos-token", data.token);
     return data;
   },
+
   signup: async (payload: {
     name: string;
     email: string;
@@ -39,6 +36,10 @@ export const authApi = {
   }): Promise<User> => {
     const { data } = await api.post("/auth/signup", payload);
     return data;
+  },
+
+  logout: () => {
+    localStorage.removeItem("pos-token");
   },
 };
 
@@ -54,15 +55,31 @@ export const productApi = {
     const { data } = await api.get("/products");
     return data;
   },
+
   search: async (query: string): Promise<Product[]> => {
     const { data } = await api.get(
       `/products/search?q=${encodeURIComponent(query)}`,
     );
     return data;
   },
+
   create: async (payload: Omit<Product, "id">): Promise<Product> => {
     const { data } = await api.post("/products", payload);
     return data;
+  },
+
+  getById: async (id: string): Promise<Product> => {
+    const { data } = await api.get(`/products/${id}`);
+    return data;
+  },
+
+  update: async (id: string, payload: Partial<Product>): Promise<Product> => {
+    const { data } = await api.put(`/products/${id}`, payload);
+    return data.product || data;
+  },
+
+  delete: async (id: string): Promise<void> => {
+    await api.delete(`/products/${id}`);
   },
 };
 
@@ -71,6 +88,7 @@ export const orderApi = {
     const { data } = await api.post("/orders", payload);
     return data;
   },
+
   getAll: async (): Promise<Order[]> => {
     const { data } = await api.get("/orders");
     return data;
