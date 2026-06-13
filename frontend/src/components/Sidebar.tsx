@@ -46,6 +46,7 @@ const items = [
 
 export default function Sidebar() {
   const user = useAuthStore((s) => s.user);
+  console.log("Sidebar user:", user);
 
   return (
     <aside className="hidden md:flex md:w-64 md:flex-col md:border-r md:border-slate-200 md:bg-slate-950 md:text-white">

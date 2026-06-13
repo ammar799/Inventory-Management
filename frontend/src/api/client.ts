@@ -23,8 +23,15 @@ api.interceptors.request.use((config) => {
 export const authApi = {
   login: async (email: string, password: string): Promise<User> => {
     const { data } = await api.post("/auth/login", { email, password });
-    if (data?.token) localStorage.setItem("pos-token", data.token);
-    return data;
+
+    if (data?.token) {
+      localStorage.setItem("pos-token", data.token);
+    }
+
+    return {
+      ...data.user,
+      token: data.token,
+    };
   },
 
   signup: async (payload: {

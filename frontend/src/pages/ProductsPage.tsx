@@ -1,4 +1,5 @@
 import { Pencil, Trash2, X } from "lucide-react";
+import { Link } from "react-router-dom";
 import { useEffect, useState } from "react";
 import { productApi } from "../api/client";
 import { useAuthStore } from "../store/authStore";
@@ -49,14 +50,29 @@ export default function ProductsPage() {
     try {
       const updated = await productApi.update(editTarget.id, {
         name: form.name,
-        price: Number(form.price),
+        basePrice: Number(form.price),
         stock: Number(form.stock),
         taxRate: Number(form.taxRate),
         discountPercent: Number(form.discountPercent),
       });
+      console.log("UPDATED:", updated);
+      console.log("UPDATED ID:", updated.id);
+      console.log("UPDATED _ID:", (updated as any)._id);
+      //
+
       setProducts((prev) =>
-        prev.map((p) => (p.id === updated.id ? updated : p)),
+        prev.map((p) =>
+          p.id === (updated as any)._id ||
+          (p as any)._id === (updated as any)._id
+            ? {
+                ...p,
+                ...updated,
+                id: (updated as any)._id,
+              }
+            : p,
+        ),
       );
+
       setMessage({ text: "Product updated successfully.", type: "success" });
       setTimeout(closeEdit, 1200);
     } catch {
@@ -83,12 +99,24 @@ export default function ProductsPage() {
 
   return (
     <div className="space-y-6">
-      <section>
-        <h1 className="text-2xl font-bold">Products</h1>
-        <p className="mt-1 text-sm text-slate-500">
-          Catalog management — view, edit, and remove products
-        </p>
+      
+
+      {/* add product button only for manager and admin */}
+      <section className="flex items-center justify-between">
+        <div>
+          <h1 className="text-2xl font-bold">Products</h1>
+          <p className="mt-1 text-sm text-slate-500">
+            Catalog management — view, edit, and remove products
+          </p>
+        </div>
+
+        {canEdit && (
+          <Link to="/products/add" className="btn-primary">
+            Add Product
+          </Link>
+        )}
       </section>
+
 
       <section className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
         {products.map((product) => (
@@ -141,7 +169,6 @@ export default function ProductsPage() {
           </div>
         ))}
       </section>
-
       {/* Edit Modal */}
       {editTarget && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">

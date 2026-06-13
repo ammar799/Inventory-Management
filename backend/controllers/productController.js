@@ -110,6 +110,9 @@ exports.getAllProducts = async (req, res) => {
 // Update Product
 exports.updateProduct = async (req, res) => {
   try {
+    console.log("UPDATE PRODUCT HIT");
+  console.log("ID:", req.params.id);
+  console.log("BODY:", req.body);
     const product = await Product.findByIdAndUpdate(
       req.params.id,
       req.body,
@@ -118,7 +121,7 @@ exports.updateProduct = async (req, res) => {
         runValidators: true,
       }
     );
-
+    console.log("Updated Product in controllers:", product);
     if (!product) {
       //req.flash("error", "Product not found");
 
