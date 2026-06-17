@@ -1,11 +1,11 @@
 const mongoose = require("mongoose");
-const {logTransaction} = require("../logs/utils/logger");
+const { logTransaction } = require("../logs/utils/logger");
 const Product = require("../models/product");
 const Order = require("../models/order");
 const InventoryLedger = require("../models/inventoryLedger");
+const Inventory = require("../models/inventory");
 
 logTransaction("Order Created successfully");
-
 
 const getAllOrders = async (req, res) => {
   try {
@@ -32,19 +32,19 @@ const getAllOrders = async (req, res) => {
   }
 };
 
-
 const createOrder = async (req, res) => {
   const session = await mongoose.startSession();
 
   session.startTransaction();
 
   try {
-    const { productId, quantity } = req.body;
+    // const { productId, quantity } = req.body;
+    const productId = req.body.items?.[0]?.productId;
+    const quantity = req.body.items?.[0]?.quantity;
+
 
     // Find Product
-    const product = await Product.findById(productId).session(
-      session
-    );
+    const product = await Product.findById(productId).session(session);
 
     // Product not found
     if (!product) {
@@ -61,8 +61,21 @@ const createOrder = async (req, res) => {
       STEP 11
       Validate stock before decreasing
     */
+    const inventory = await Inventory.findOne({
+      product: productId,
+    }).session(session);
 
-    if (product.stock < quantity) {
+    if (!inventory) {
+      await session.abortTransaction();
+      session.endSession();
+
+      return res.status(404).json({
+        success: false,
+        message: "Inventory not found",
+      });
+    }
+
+    if (inventory.stock < quantity) {
       await session.abortTransaction();
       session.endSession();
 
@@ -72,47 +85,64 @@ const createOrder = async (req, res) => {
       });
     }
 
-    const previousStock = product.stock;
+    const previousStock = inventory.stock;
 
-    // Decrease stock
-    product.stock = product.stock - quantity;
+    inventory.stock -= quantity;
 
-    await product.save({ session });
+    await inventory.save({ session });
+
+    const newStock = inventory.stock;
+
+    
+
+    // await product.save({ session });
 
     /*
       Create Order
     */
 
-    const order = await Order.create(
-      [
+    const orderData = {
+      orderNumber: `ORD-${Date.now()}`,
+
+      items: [
         {
-          product: product._id,
-          quantity,
+          products: product._id,
+          quantity: quantity,
+          unitPrice: req.body.items[0].unitPrice,
+          totalPrice: quantity * req.body.items[0].unitPrice,
         },
       ],
-      { session }
-    );
 
-    /*
-      STEP 12
-      Create Inventory Ledger Entry
-    */
+      subtotal: req.body.subtotal,
+      taxAmount: req.body.tax,
+      totalAmount: req.body.total,
+      paymentMethod: req.body.paymentMethod,
+      paymentStatus: "completed",
+    };
 
+    const order = await Order.create([orderData], { session });
+    
+
+    
     await InventoryLedger.create(
       [
         {
           product: product._id,
 
-          action: "SALE",
+          type: "sales",
 
-          quantity: quantity,
+          quantityChanged: quantity,
 
-          previousStock: previousStock,
+          previousQuantity: previousStock,
 
-          newStock: product.stock,
+          newQuantity: newStock,
+
+          performedBy: req.user._id,
+
+          notes: `Order ${order[0].orderNumber} created`,
         },
       ],
-      { session }
+      { session },
     );
 
     await session.commitTransaction();
@@ -139,5 +169,6 @@ const createOrder = async (req, res) => {
 };
 
 module.exports = {
-  createOrder,getAllOrders
+  createOrder,
+  getAllOrders,
 };

@@ -8,7 +8,7 @@ const ledger = new mongoose.Schema({
     store: {
         type: mongoose.Schema.Types.ObjectId,
         ref: 'Store',
-        required: true
+        required: false
     },
     type: {
         type: String,

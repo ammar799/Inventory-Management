@@ -19,7 +19,7 @@ const orderItemSchema = new mongoose.Schema(
             type: Number,
             required: true,
         },
-        taxAmont: {
+        taxAmount: {
             type: Number,
             default: 0
         },

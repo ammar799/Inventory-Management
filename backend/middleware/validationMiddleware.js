@@ -21,6 +21,7 @@ const validateProduct = (req, res, next) => {
 };
 
 const validateOrder = (req, res, next) => {
+  
   const { quantity, paymentAmount } = req.body;
 
   // Validate Order Quantity
@@ -30,6 +31,7 @@ const validateOrder = (req, res, next) => {
       message: "Invalid quantity",
     });
   }
+  
 
   // Validate Payment
   if (paymentAmount < 0) {

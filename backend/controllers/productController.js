@@ -1,23 +1,35 @@
 const Product = require("../models/product");
 const { create } = require("../models/user");
 
-exports.createProduct = async (req,res) => {
-    try{
-      console.log("Creating Product with data:", req.body);
-        const product = await Product.create(req.body);
-        //req.flash("success", "Product Created");
-        return res.status(201).json({
-          success: true,
-          message: "Product Created",
-        });
-    }catch(error){
-        //req.flash("error", error.message);
-        return res.status(400).json({
-          success: false,
-          message: error.message,
-        });
-    }
-}
+exports.createProduct = async (req, res) => {
+  try {
+    // console.log("Creating Product with data:", req.body);
+    const product = await Product.create({
+      name: req.body.name,
+      category: req.body.category,
+      basePrice: req.body.basePrice,
+      taxRate: req.body.taxRate,
+      variants: req.body.variants,
+    });
+
+    await Inventory.create({
+      product: product._id,
+      store: req.user.store,
+      stock: req.body.stock || 0,
+    });
+
+    return res.status(201).json({
+      success: true,
+      message: "Product Created",
+    });
+  } catch (error) {
+    //req.flash("error", error.message);
+    return res.status(400).json({
+      success: false,
+      message: error.message,
+    });
+  }
+};
 // get all products
 // exports.getAllProducts = async (req,res) =>{
 //     try{
@@ -70,7 +82,6 @@ exports.getSingleProduct = async (req, res) => {
   }
 };
 
-
 const Inventory = require("../models/inventory");
 
 exports.getAllProducts = async (req, res) => {
@@ -93,7 +104,7 @@ exports.getAllProducts = async (req, res) => {
           barcode: product.variants?.[0]?.barcode || "",
           taxRate: product.taxRate,
         };
-      })
+      }),
     );
 
     return res.status(200).json(formattedProducts);
@@ -105,22 +116,13 @@ exports.getAllProducts = async (req, res) => {
   }
 };
 
-
-
 // Update Product
 exports.updateProduct = async (req, res) => {
   try {
-    console.log("UPDATE PRODUCT HIT");
-  console.log("ID:", req.params.id);
-  console.log("BODY:", req.body);
-    const product = await Product.findByIdAndUpdate(
-      req.params.id,
-      req.body,
-      {
-        new: true,
-        runValidators: true,
-      }
-    );
+    const product = await Product.findByIdAndUpdate(req.params.id, req.body, {
+      new: true,
+      runValidators: true,
+    });
     console.log("Updated Product in controllers:", product);
     if (!product) {
       //req.flash("error", "Product not found");
@@ -222,7 +224,7 @@ exports.searchProducts = async (req, res) => {
           barcode: product.variants?.[0]?.barcode || "",
           taxRate: product.taxRate,
         };
-      })
+      }),
     );
 
     return res.status(200).json(formattedProducts);

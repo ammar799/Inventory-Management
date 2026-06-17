@@ -13,17 +13,17 @@ const orderSchema = new mongoose.Schema(
         customer: {
             type: mongoose.Schema.Types.ObjectId,  
             ref: 'Customer',
-            required: true 
+            required: false
         },
         cashier: {
             type: mongoose.Schema.Types.ObjectId,
             ref:"User",
-            required: true
+            required: false
         },
         store: {
             type: mongoose.Schema.Types.ObjectId,
             ref:"Store",
-            required: true
+            required: false
         },
         items: [orderItemSchema],
         subtotal:{

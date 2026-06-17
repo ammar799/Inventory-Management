@@ -9,7 +9,7 @@ const inventorySchema = new mongoose.Schema({
     store: {
         type: mongoose.Schema.Types.ObjectId,
         ref: 'Store',
-        required: true
+        required: false
     },
     stock: {
         type: Number,

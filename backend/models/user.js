@@ -22,11 +22,6 @@ const userSchema = new mongoose.Schema({
         enum:["cashier","manager","admin"],
         default:"cashier"
     },
-    store: {
-        type: mongoose.Schema.Types.ObjectId,
-        ref: "Store",
-        required: true
-    },
     isActive:{
         type:Boolean,
         default:true

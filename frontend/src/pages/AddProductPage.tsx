@@ -33,8 +33,9 @@ export default function AddProductPage() {
       await productApi.create({
       name: form.name,
       category: form.category,
-    basePrice: parseFloat(form.price),
-    taxRate: parseFloat(form.taxRate),
+      basePrice: parseFloat(form.price),
+      stock: parseInt(form.stock, 10),
+      taxRate: parseFloat(form.taxRate),
 
     variants: [
     {
