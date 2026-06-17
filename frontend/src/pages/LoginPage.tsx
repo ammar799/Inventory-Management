@@ -7,8 +7,8 @@ export default function LoginPage() {
   const login = useAuthStore((s) => s.login);
   const loading = useAuthStore((s) => s.loading);
 
-  const [email, setEmail] = useState("cashier@demo.com");
-  const [password, setPassword] = useState("123456");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
 
   if (user) return <Navigate to="/" replace />;
 
@@ -25,9 +25,6 @@ export default function LoginPage() {
             Omnichannel POS
           </p>
           <h1 className="mt-2 text-3xl font-bold">Welcome back</h1>
-          <p className="mt-2 text-sm text-slate-500">
-            Use cashier@demo.com, manager@demo.com, or admin@demo.com
-          </p>
         </div>
 
         <div className="space-y-4">
