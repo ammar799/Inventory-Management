@@ -20,7 +20,7 @@ export default function CartPanel() {
   } = usePosStore();
 
   const handleCheckout = async () => {
-    console.log("step 1");
+    
     if (!cart.length) return;
 
     const payload = {
@@ -36,7 +36,7 @@ export default function CartPanel() {
       total: grandTotal(),
     };
 
-    console.log("Checkout Payload:", payload);
+    
 
     const result = await orderApi.create(payload);
     alert(`Order placed successfully`);
