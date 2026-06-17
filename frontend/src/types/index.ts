@@ -15,7 +15,7 @@ export interface Product {
   name: string;
   category: string;
   barcode: string;
-  price: number;
+  basePrice: number;
   stock: number;
   taxRate: number;
   discountPercent?: number;
