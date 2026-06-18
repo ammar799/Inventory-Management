@@ -15,7 +15,6 @@ export default function DashboardPage() {
     const load = async () => {
       try {
         const summaryRes = await dashboardApi.getSummary();
-        console.log("SUMMARY RESPONSE:", summaryRes);
         setSummary(summaryRes);
       } catch {
         setError("Dashboard summary not available yet.");
@@ -49,9 +48,6 @@ export default function DashboardPage() {
 
   if (!summary)
     return <div className="text-sm text-slate-500">Loading dashboard...</div>;
-console.log("SUMMARY:", summary);
-console.log("TOTAL SALES TYPE:", typeof summary.totalSales);
-console.log("TOTAL SALES VALUE:", summary.totalSales);
   return (
     <div className="space-y-6">
       <section>

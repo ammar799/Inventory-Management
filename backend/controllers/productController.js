@@ -3,7 +3,7 @@ const { create } = require("../models/user");
 
 exports.createProduct = async (req, res) => {
   try {
-    // console.log("Creating Product with data:", req.body);
+    
     const product = await Product.create({
       name: req.body.name,
       category: req.body.category,
@@ -23,41 +23,14 @@ exports.createProduct = async (req, res) => {
       message: "Product Created",
     });
   } catch (error) {
-    //req.flash("error", error.message);
+    
     return res.status(400).json({
       success: false,
       message: error.message,
     });
   }
 };
-// get all products
-// exports.getAllProducts = async (req,res) =>{
-//     try{
-//       const limit = 10;
-//       const query = {};
-//       // if cursor exists
-//       if(req.query.cursor){
-//         query._id = {$lt:req.query.cursor};
-//       }
-//       const products = await Product.find(query).sort({createdAt:-1}).limit(limit);
 
-//       // get next cursor
-//       let nextCursor = null;
-
-//       if(products.length === limit){
-//         nextCursor = products[products.length - 1]._id;
-//       }
-//       return res.status(200).json(products);
-
-//     }catch(error){
-//         // req.flash("error", error.message);
-//         return res.status(400).json({
-//           success: false,
-//           message: error.message,
-//         });
-//     }
-// }
-// // get single products
 exports.getSingleProduct = async (req, res) => {
   try {
     const product = await Product.findById(req.params.id);
@@ -103,7 +76,7 @@ exports.getAllProducts = async (req, res) => {
           id: product._id,
           name: product.name,
           category: product.category,
-          price: product.basePrice,
+          basePrice: product.basePrice,
           stock: inventory ? inventory.stock : 0,
           sku: product.variants?.[0]?.sku || "",
           barcode: product.variants?.[0]?.barcode || "",
@@ -143,7 +116,7 @@ exports.updateProduct = async (req, res) => {
       });
     }
 
-    //req.flash("success", "Product updated successfully");
+    
 
     return res.status(200).json({
       product,
@@ -163,14 +136,14 @@ exports.deleteProduct = async (req, res) => {
     const product = await Product.findByIdAndDelete(req.params.id);
 
     if (!product) {
-      //req.flash("error", "Product not found");
+      
 
       return res.status(404).json({
         message: "Product not found",
       });
     }
 
-    //req.flash("success", "Product deleted successfully");
+    
 
     return res.status(200).json({
       message: "Product deleted successfully",
@@ -184,28 +157,7 @@ exports.deleteProduct = async (req, res) => {
   }
 };
 
-// Search Products
-// exports.searchProducts = async (req,res) => {
-//   try{
-//     const {keyword, category} = req.query;
-//     const query = {};
-//     if(keyword){
-//       query.$text = {$search: keyword};
-//     };
-//     if(category){
-//       query.category = category;
-//     }
-//     const products = await Product.find(query);
-//     return res.status(200).json({
-//       products,
-//     });
-//   } catch (error) {
-//     // req.flash("error", error.message);
-//     return res.status(400).json({
-//       error: error.message,
-//     });
-//   }
-// }
+
 
 exports.searchProducts = async (req, res) => {
   try {
@@ -229,7 +181,7 @@ exports.searchProducts = async (req, res) => {
           id: product._id,
           name: product.name,
           category: product.category,
-          price: product.basePrice,
+          basePrice: product.basePrice,
           stock: inventory ? inventory.stock : 0,
           sku: product.variants?.[0]?.sku || "",
           barcode: product.variants?.[0]?.barcode || "",

@@ -37,9 +37,7 @@ const createOrder = async (req, res) => {
       if (inventory.stock < item.quantity) {
         throw new Error(`Insufficient stock for ${inventory.product.name}`);
       }
-      console.log("Product:", inventory.product.name);
-      console.log("Base Price:", inventory.product.basePrice);
-      console.log("Quantity:", item.quantity);
+      
 
       totalAmount += inventory.product.basePrice * item.quantity;
     }

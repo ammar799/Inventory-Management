@@ -21,7 +21,7 @@ export default function ProductSearch({ onAdd }: Props) {
     };
     load();
   }, [query]);
-
+  
   return (
     <section className="card p-5">
       <div className="relative mb-4">
@@ -42,7 +42,7 @@ export default function ProductSearch({ onAdd }: Props) {
             className="rounded-2xl border border-slate-200 bg-slate-50 p-4 text-left transition hover:border-cyan-300 hover:bg-cyan-50"
           >
             <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">
-              {product.variants?.[0]?.sku || "N/A"}
+              {product.sku || "N/A"}
             </p>
             <h3 className="mt-1 text-base font-bold text-slate-900">
               {product.name}

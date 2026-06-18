@@ -24,6 +24,8 @@ export interface Product {
   basePrice: number;
   stock: number;
   taxRate: number;
+  sku?: string;
+  barcode?: string;
 
   variants?: Variant[];
 
