@@ -94,6 +94,11 @@ exports.getAllProducts = async (req, res) => {
           product: product._id,
         });
 
+        console.log(
+  product.name,
+  product.basePrice
+);
+
         return {
           id: product._id,
           name: product.name,
@@ -123,7 +128,13 @@ exports.updateProduct = async (req, res) => {
       new: true,
       runValidators: true,
     });
-    console.log("Updated Product in controllers:", product);
+
+    if (req.body.stock !== undefined) {
+  await Inventory.findOneAndUpdate(
+    { product: product._id },
+    { stock: req.body.stock }
+  );
+}
     if (!product) {
       //req.flash("error", "Product not found");
 

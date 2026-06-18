@@ -42,7 +42,7 @@ export default function ProductSearch({ onAdd }: Props) {
             className="rounded-2xl border border-slate-200 bg-slate-50 p-4 text-left transition hover:border-cyan-300 hover:bg-cyan-50"
           >
             <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">
-              {product.sku}
+              {product.variants?.[0]?.sku || "N/A"}
             </p>
             <h3 className="mt-1 text-base font-bold text-slate-900">
               {product.name}
@@ -50,7 +50,7 @@ export default function ProductSearch({ onAdd }: Props) {
             <p className="mt-1 text-sm text-slate-500">{product.category}</p>
             <div className="mt-3 flex items-center justify-between">
               <span className="font-semibold text-cyan-700">
-                {formatCurrency(product.price)}
+                {formatCurrency(product.basePrice)}
               </span>
               <span
                 className={`badge ${

@@ -30,7 +30,7 @@ export default function ProductsPage() {
     setEditTarget(product);
     setForm({
       name: product.name,
-      price: String(product.price),
+      price: String(product.basePrice),
       stock: String(product.stock),
       taxRate: String(product.taxRate),
       discountPercent: String(product.discountPercent || 0),
@@ -55,9 +55,7 @@ export default function ProductsPage() {
         taxRate: Number(form.taxRate),
         discountPercent: Number(form.discountPercent),
       });
-      console.log("UPDATED:", updated);
-      console.log("UPDATED ID:", updated.id);
-      console.log("UPDATED _ID:", (updated as any)._id);
+      
       //
 
       setProducts((prev) =>
@@ -124,7 +122,7 @@ export default function ProductsPage() {
             <div className="flex items-start justify-between gap-3">
               <div>
                 <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">
-                  {product.sku}
+                  {product.variants?.[0]?.sku}
                 </p>
                 <h2 className="mt-1 text-lg font-bold">{product.name}</h2>
                 <p className="text-sm text-slate-500">{product.category}</p>
@@ -136,7 +134,7 @@ export default function ProductsPage() {
 
             <div className="mt-4 flex items-center justify-between">
               <span className="text-lg font-bold text-cyan-700">
-                {formatCurrency(product.price)}
+                {formatCurrency(product.basePrice)}
               </span>
               <span
                 className={`badge ${

@@ -1,3 +1,5 @@
+import { Validator } from "react";
+
 export type Role = "cashier" | "manager" | "admin";
 
 export interface User {
@@ -9,15 +11,22 @@ export interface User {
   token?: string;
 }
 
+export interface Variant {
+  sku: string;
+  barcode?: string;
+  price: number;
+}
+
 export interface Product {
   id: string;
-  sku: string;
   name: string;
   category: string;
-  barcode: string;
   basePrice: number;
   stock: number;
   taxRate: number;
+
+  variants?: Variant[];
+
   discountPercent?: number;
 }
 

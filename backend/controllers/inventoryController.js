@@ -25,7 +25,9 @@ const createOrder = async (req, res) => {
     let totalAmount = 0;
 
     for (const item of items) {
-      const inventory = await Inventory.findOne({product: item.product}).populate("product").session(session);
+      const inventory = await Inventory.findOne({ product: item.product })
+        .populate("product")
+        .session(session);
 
       if (!inventory) {
         throw new Error("Inventory item not found");
@@ -33,10 +35,13 @@ const createOrder = async (req, res) => {
 
       // STOCK VALIDATION
       if (inventory.stock < item.quantity) {
-        throw new Error(`Insufficient stock for ${inventory.name}`);
+        throw new Error(`Insufficient stock for ${inventory.product.name}`);
       }
+      console.log("Product:", inventory.product.name);
+      console.log("Base Price:", inventory.product.basePrice);
+      console.log("Quantity:", item.quantity);
 
-      totalAmount += inventory.price * item.quantity;
+      totalAmount += inventory.product.basePrice * item.quantity;
     }
 
     const order = await Order.create(
@@ -52,7 +57,9 @@ const createOrder = async (req, res) => {
     );
 
     for (const item of items) {
-      const inventory = await Inventory.findOne({product: item.product}).session(session);
+      const inventory = await Inventory.findOne({
+        product: item.product,
+      }).session(session);
 
       // DECREASE STOCK
       inventory.stock -= item.quantity;
@@ -109,7 +116,6 @@ const createOrder = async (req, res) => {
   }
 };
 
-
 const getAlerts = async (req, res) => {
   try {
     const alerts = await Inventory.find({
@@ -135,5 +141,5 @@ const getAlerts = async (req, res) => {
 
 module.exports = {
   createOrder,
-  getAlerts
+  getAlerts,
 };

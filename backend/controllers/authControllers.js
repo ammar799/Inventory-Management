@@ -34,22 +34,20 @@ module.exports.signUp = async (req, res) => {
 // login a user
 module.exports.logIn = async (req, res) => {
   try {
-    console.log("controllers loaded")
     const { email, password } = req.body;
-    console.log(`Login attempt for email: ${email}`);
+    
 
     // hash the password and compare it with the stored password
     const hash = await bcrypt.hash(password,10);
     const user = await User.findOne({ email });
-    console.log(`User found: ${user ? "Yes" : "No"}`);
+    
 
     if (!user) {
       return res.status(400).json({ message: "Invalid email" });
     }
     // const isMatch = await bcrypt.compare(password, user.password);
 
-    console.log("Entered Password:", password);
-    console.log("Stored Hash:", user.password);
+    
     // console.log("Match Result:", isMatch);
 
     if (hash === user.password) {

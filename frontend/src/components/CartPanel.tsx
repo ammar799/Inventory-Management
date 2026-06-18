@@ -29,7 +29,7 @@ export default function CartPanel() {
       items: cart.map((item) => ({
         productId: item.id,
         quantity: item.quantity,
-        unitPrice: item.price,
+        unitPrice: item.basePrice,
       })),
       subtotal: subtotal(),
       tax: taxTotal(),
@@ -95,7 +95,7 @@ export default function CartPanel() {
                 <div>
                   <h4 className="font-semibold">{item.name}</h4>
                   <p className="text-sm text-slate-500">
-                    {formatCurrency(item.price)}
+                    {formatCurrency(item.basePrice)}
                   </p>
                 </div>
                 <button
@@ -127,7 +127,7 @@ export default function CartPanel() {
                 <span className="font-semibold">
                   {formatCurrency(
                     item.quantity *
-                      item.price *
+                      item.basePrice *
                       (1 - (item.discountPercent || 0) / 100),
                   )}
                 </span>

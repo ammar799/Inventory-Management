@@ -74,14 +74,14 @@ export const usePosStore = create<PosState>((set, get) => ({
   subtotal: () =>
     get().cart.reduce(
       (acc, item) =>
-        acc + calcItemPrice(item.price, item.quantity, item.discountPercent),
+        acc + calcItemPrice(item.basePrice, item.quantity, item.discountPercent),
       0,
     ),
 
   taxTotal: () =>
     get().cart.reduce((acc, item) => {
       const discounted = calcItemPrice(
-        item.price,
+        item.basePrice,
         item.quantity,
         item.discountPercent,
       );

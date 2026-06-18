@@ -60,7 +60,7 @@ export default function InventoryPage() {
             <tbody>
               {products.map((item) => (
                 <tr key={item.id} className="border-t border-slate-200">
-                  <td className="py-3">{item.sku}</td>
+                  <td className="py-3">{item.variants?.[0]?.sku || "N/A"}</td>
                   <td className="py-3 font-medium">{item.name}</td>
                   <td className="py-3">{item.category}</td>
                   <td className="py-3">{item.stock}</td>
