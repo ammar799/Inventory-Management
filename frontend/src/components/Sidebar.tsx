@@ -5,6 +5,9 @@ import {
   PackageSearch,
   Receipt,
   Settings,
+  Store,
+  ChevronRight,
+  ShieldCheck,
 } from "lucide-react";
 import { NavLink } from "react-router-dom";
 import { useAuthStore } from "../store/authStore";
@@ -18,9 +21,10 @@ const items = [
   },
   {
     to: "/pos",
-    label: "POS",
+    label: "POS Terminal",
     icon: ShoppingCart,
     roles: ["cashier", "manager", "admin"],
+    badge: "Live",
   },
   {
     to: "/inventory",
@@ -30,30 +34,46 @@ const items = [
   },
   {
     to: "/products",
-    label: "Products",
+    label: "Products Catalog",
     icon: PackageSearch,
     roles: ["manager", "admin"],
   },
   {
     to: "/orders",
-    label: "Orders",
+    label: "Orders & Sales",
     icon: Receipt,
     roles: ["cashier", "manager", "admin"],
   },
-  { to: "/settings", label: "Settings", icon: Settings, roles: ["admin"] },
+  {
+    to: "/settings",
+    label: "Settings",
+    icon: Settings,
+    roles: ["admin"],
+  },
 ];
 
 export default function Sidebar() {
   const user = useAuthStore((s) => s.user);
 
   return (
-    <aside className="hidden md:flex md:w-64 md:flex-col md:border-r md:border-slate-200 md:bg-slate-950 md:text-white">
-      <div className="px-6 py-6">
-        <h1 className="text-xl font-bold">Retail POS</h1>
-        <p className="mt-1 text-sm text-slate-400">Omnichannel Console</p>
+    <aside className="hidden md:flex md:w-56 md:flex-col md:border-r md:border-slate-200 dark:md:border-slate-800 md:bg-white dark:md:bg-[#09090b] select-none transition-colors duration-150">
+      {/* Brand Header */}
+      <div className="flex items-center gap-2.5 px-4 py-3 border-b border-slate-200 dark:border-slate-800">
+        <div className="flex h-7 w-7 items-center justify-center rounded-md overflow-hidden bg-slate-900 dark:bg-white">
+          <img src="/logo.jpg" alt="Logo" className="h-full w-full object-cover" />
+        </div>
+        <div className="flex items-center gap-2">
+          <h1 className="text-sm font-semibold tracking-tight text-slate-900 dark:text-slate-100">
+            OmniPOS
+          </h1>
+        </div>
       </div>
 
-      <nav className="flex-1 space-y-1 px-3">
+      {/* Navigation Links */}
+      <nav className="flex-1 space-y-[2px] px-2 py-4 overflow-y-auto">
+        <p className="px-2 pb-1.5 text-[10px] font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500">
+          Main Menu
+        </p>
         {items
           .filter((item) => user && item.roles.includes(user.role))
           .map((item) => {
@@ -63,19 +83,64 @@ export default function Sidebar() {
                 key={item.to}
                 to={item.to}
                 className={({ isActive }) =>
-                  `flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-medium transition ${
+                  `group relative flex items-center justify-between rounded-md px-2 py-1.5 text-sm font-medium transition-colors duration-150 ${
                     isActive
-                      ? "bg-cyan-600 text-white"
-                      : "text-slate-300 hover:bg-slate-800 hover:text-white"
+                      ? "bg-slate-100 text-slate-900 dark:bg-slate-800/50 dark:text-slate-100"
+                      : "text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-[#121214] hover:text-slate-900 dark:hover:text-slate-200"
                   }`
                 }
               >
-                <Icon size={18} />
-                {item.label}
+                {({ isActive }) => (
+                  <>
+                    <div className="flex items-center gap-2.5">
+                      <Icon
+                        size={16}
+                        className={`transition-colors ${
+                          isActive
+                            ? "text-slate-900 dark:text-slate-100"
+                            : "text-slate-400 dark:text-slate-500 group-hover:text-slate-600 dark:group-hover:text-slate-300"
+                        }`}
+                      />
+                      <span>{item.label}</span>
+                    </div>
+
+                    {item.badge && (
+                      <span
+                        className={`rounded-md px-1.5 py-[2px] text-[10px] font-medium ${
+                          isActive
+                            ? "bg-slate-900 text-white dark:bg-white dark:text-slate-900"
+                            : "bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300"
+                        }`}
+                      >
+                        {item.badge}
+                      </span>
+                    )}
+                  </>
+                )}
               </NavLink>
             );
           })}
       </nav>
+
+      {/* Footer Profile */}
+      {user && (
+        <div className="p-3 border-t border-slate-200 dark:border-slate-800">
+          <div className="flex items-center gap-2 p-1.5 rounded-md hover:bg-slate-50 dark:hover:bg-slate-800/50 cursor-pointer transition-colors">
+            <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 font-medium text-xs">
+              {user.name.charAt(0).toUpperCase()}
+            </div>
+            <div className="flex-1 min-w-0">
+              <p className="text-xs font-medium text-slate-900 dark:text-slate-100 truncate">
+                {user.name}
+              </p>
+              <div className="flex items-center gap-1 text-[10px] text-slate-500 dark:text-slate-400 capitalize">
+                <ShieldCheck size={10} />
+                <span>{user.role}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
     </aside>
   );
 }

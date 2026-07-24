@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { authApi } from "../api/client";
+import { Store, User, Mail, Shield, Building, Lock, AlertCircle, UserPlus } from "lucide-react";
 
 export default function SignupPage() {
   const navigate = useNavigate();
@@ -16,7 +17,7 @@ export default function SignupPage() {
   const [error, setError] = useState("");
 
   const handleChange = (
-    e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>,
+    e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>
   ) => setForm((prev) => ({ ...prev, [e.target.name]: e.target.value }));
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -24,13 +25,13 @@ export default function SignupPage() {
     setError("");
 
     if (!form.name || !form.email || !form.password || !form.storeId) {
-      return setError("All fields are required.");
+      return setError("All form fields are required.");
     }
     if (form.password !== form.confirmPassword) {
       return setError("Passwords do not match.");
     }
     if (form.password.length < 6) {
-      return setError("Password must be at least 6 characters.");
+      return setError("Password must be at least 6 characters long.");
     }
 
     try {
@@ -44,9 +45,10 @@ export default function SignupPage() {
       });
       navigate("/login");
     } catch (err: unknown) {
+      console.error(err);
       const message =
         (err as { response?: { data?: { message?: string } } })?.response?.data
-          ?.message || "Signup failed. Please try again.";
+          ?.message || "Registration failed. Please try again.";
       setError(message);
     } finally {
       setLoading(false);
@@ -54,112 +56,161 @@ export default function SignupPage() {
   };
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-gradient-to-br from-slate-100 via-white to-cyan-50 p-4">
-      <form onSubmit={handleSubmit} className="card w-full max-w-md p-8">
-        <div className="mb-6">
-          <p className="text-sm font-semibold uppercase tracking-wide text-cyan-600">
-            Omnichannel POS
-          </p>
-          <h1 className="mt-2 text-3xl font-bold">Register Employee</h1>
-          <p className="mt-2 text-sm text-slate-500">
-            Create a new staff account for your store
+    <div className="flex min-h-screen items-center justify-center bg-slate-50 dark:bg-[#09090b] p-4 sm:p-6 transition-colors duration-150 py-8">
+      <form
+        onSubmit={handleSubmit}
+        className="card w-full max-w-md p-6 sm:p-8 shadow-lg shadow-slate-200/40 border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-[#09090b] dark:shadow-none animate-scaleIn rounded-2xl"
+      >
+        <div className="mb-6 text-center flex flex-col items-center">
+          <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-xl overflow-hidden bg-white shadow-sm ring-1 ring-slate-100 dark:ring-slate-800 dark:bg-[#121214]">
+            <img src="/logo.jpg" alt="Logo" className="h-full w-full object-cover" />
+          </div>
+          <h1 className="text-xl font-bold tracking-tight text-slate-900 dark:text-slate-100">
+            Register Account
+          </h1>
+          <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
+            Create a new employee profile.
           </p>
         </div>
 
         {error && (
-          <div className="mb-4 rounded-xl bg-rose-50 px-4 py-3 text-sm text-rose-700">
-            {error}
+          <div className="mb-5 rounded-lg bg-rose-50 dark:bg-rose-950/30 border border-rose-100 dark:border-rose-900/50 p-3 text-sm text-rose-800 dark:text-rose-400 flex items-center gap-2 font-medium animate-fadeIn">
+            <AlertCircle size={16} className="shrink-0" />
+            <span>{error}</span>
           </div>
         )}
 
         <div className="space-y-4">
           <div>
-            <label className="mb-1 block text-sm font-medium">Full Name</label>
-            <input
-              className="input"
-              name="name"
-              placeholder="e.g. Rahul Mehta"
-              value={form.name}
-              onChange={handleChange}
-              required
-            />
+            <label className="mb-1.5 block text-sm font-semibold text-slate-700 dark:text-slate-300">
+              Full Name
+            </label>
+            <div className="relative">
+              <User size={16} className="absolute left-3 top-2.5 text-slate-400" />
+              <input
+                className="input pl-9 py-2 text-sm"
+                name="name"
+                placeholder="Rahul Mehta"
+                value={form.name}
+                onChange={handleChange}
+                required
+              />
+            </div>
           </div>
 
           <div>
-            <label className="mb-1 block text-sm font-medium">Email</label>
-            <input
-              className="input"
-              type="email"
-              name="email"
-              placeholder="e.g. rahul@store.com"
-              value={form.email}
-              onChange={handleChange}
-              required
-            />
+            <label className="mb-1.5 block text-sm font-semibold text-slate-700 dark:text-slate-300">
+              Email Address
+            </label>
+            <div className="relative">
+              <Mail size={16} className="absolute left-3 top-2.5 text-slate-400" />
+              <input
+                className="input pl-9 py-2 text-sm"
+                type="email"
+                name="email"
+                placeholder="rahul@store.com"
+                value={form.email}
+                onChange={handleChange}
+                required
+              />
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label className="mb-1.5 block text-sm font-semibold text-slate-700 dark:text-slate-300">
+                System Role
+              </label>
+              <div className="relative">
+                <Shield size={16} className="absolute left-3 top-2.5 text-slate-400" />
+                <select
+                  className="input pl-9 py-2 text-sm appearance-none"
+                  name="role"
+                  value={form.role}
+                  onChange={handleChange}
+                >
+                  <option value="cashier">Cashier</option>
+                  <option value="manager">Manager</option>
+                  <option value="admin">Admin</option>
+                </select>
+              </div>
+            </div>
+
+            <div>
+              <label className="mb-1.5 block text-sm font-semibold text-slate-700 dark:text-slate-300">
+                Store ID
+              </label>
+              <div className="relative">
+                <Building size={16} className="absolute left-3 top-2.5 text-slate-400" />
+                <input
+                  className="input pl-9 py-2 text-sm"
+                  name="storeId"
+                  placeholder="store-1"
+                  value={form.storeId}
+                  onChange={handleChange}
+                  required
+                />
+              </div>
+            </div>
           </div>
 
           <div>
-            <label className="mb-1 block text-sm font-medium">Role</label>
-            <select
-              className="input"
-              name="role"
-              value={form.role}
-              onChange={handleChange}
-            >
-              <option value="cashier">Cashier</option>
-              <option value="manager">Inventory Manager</option>
-              <option value="admin">System Administrator</option>
-            </select>
+            <label className="mb-1.5 block text-sm font-semibold text-slate-700 dark:text-slate-300">
+              Password
+            </label>
+            <div className="relative">
+              <Lock size={16} className="absolute left-3 top-2.5 text-slate-400" />
+              <input
+                className="input pl-9 py-2 text-sm tracking-wide"
+                type="password"
+                name="password"
+                placeholder="Min 6 characters"
+                value={form.password}
+                onChange={handleChange}
+                required
+              />
+            </div>
           </div>
 
           <div>
-            <label className="mb-1 block text-sm font-medium">Store ID</label>
-            <input
-              className="input"
-              name="storeId"
-              placeholder="e.g. store-1"
-              value={form.storeId}
-              onChange={handleChange}
-              required
-            />
-          </div>
-
-          <div>
-            <label className="mb-1 block text-sm font-medium">Password</label>
-            <input
-              className="input"
-              type="password"
-              name="password"
-              placeholder="Min 6 characters"
-              value={form.password}
-              onChange={handleChange}
-              required
-            />
-          </div>
-
-          <div>
-            <label className="mb-1 block text-sm font-medium">
+            <label className="mb-1.5 block text-sm font-semibold text-slate-700 dark:text-slate-300">
               Confirm Password
             </label>
-            <input
-              className="input"
-              type="password"
-              name="confirmPassword"
-              placeholder="Repeat password"
-              value={form.confirmPassword}
-              onChange={handleChange}
-              required
-            />
+            <div className="relative">
+              <Lock size={16} className="absolute left-3 top-2.5 text-slate-400" />
+              <input
+                className="input pl-9 py-2 text-sm tracking-wide"
+                type="password"
+                name="confirmPassword"
+                placeholder="Repeat password"
+                value={form.confirmPassword}
+                onChange={handleChange}
+                required
+              />
+            </div>
           </div>
         </div>
 
-        <button disabled={loading} className="btn-primary mt-6 w-full">
-          {loading ? "Creating account..." : "Create Account"}
+        <button
+          disabled={loading}
+          className="btn-primary mt-8 w-full justify-center py-3 text-base shadow-sm hover:shadow-md transition-all"
+        >
+          {loading ? (
+            <span>Creating...</span>
+          ) : (
+            <>
+              <UserPlus size={18} />
+              <span>Create Account</span>
+            </>
+          )}
         </button>
 
-        <p className="mt-4 text-center text-sm text-slate-500">
-          Already have an account?{" "}
-          <Link to="/login" className="text-cyan-600 hover:underline">
+        <p className="mt-8 text-center text-sm text-slate-500 dark:text-slate-400">
+          Already registered?{" "}
+          <Link
+            to="/login"
+            className="font-semibold text-slate-900 dark:text-slate-100 hover:underline"
+          >
             Log in
           </Link>
         </p>

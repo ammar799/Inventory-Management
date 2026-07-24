@@ -1,6 +1,7 @@
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, Link } from "react-router-dom";
 import { productApi } from "../api/client";
+import { ArrowLeft, PackagePlus, AlertCircle } from "lucide-react";
 
 export default function AddProductPage() {
   const navigate = useNavigate();
@@ -25,7 +26,7 @@ export default function AddProductPage() {
     setError("");
 
     if (!form.name || !form.sku || !form.price || !form.stock) {
-      return setError("Name, SKU, price and stock are required.");
+      return setError("Product Name, SKU, price, and initial stock are required fields.");
     }
 
     try {
@@ -42,6 +43,7 @@ export default function AddProductPage() {
       });
       navigate("/products");
     } catch (err: unknown) {
+      console.error(err);
       const message =
         (err as { response?: { data?: { message?: string } } })?.response?.data
           ?.message || "Failed to create product. Please try again.";
@@ -52,30 +54,43 @@ export default function AddProductPage() {
   };
 
   return (
-    <div className="space-y-6">
-      <section>
-        <h1 className="text-2xl font-bold">Add New Product</h1>
-        <p className="mt-1 text-sm text-slate-500">
-          Register a new SKU to the product catalog
+    <div className="space-y-4 max-w-3xl">
+      {/* Back Button & Header */}
+      <div>
+        <Link
+          to="/products"
+          className="inline-flex items-center gap-1.5 text-sm font-medium text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 transition-colors mb-4"
+        >
+          <ArrowLeft size={16} />
+          Back to Catalog
+        </Link>
+        <h1 className="text-xl font-semibold text-slate-900 dark:text-slate-100 flex items-center gap-2">
+          <PackagePlus size={20} />
+          <span>Add New Product</span>
+        </h1>
+        <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">
+          Register a new SKU with price and tax definitions.
         </p>
-      </section>
+      </div>
 
-      <form onSubmit={handleSubmit} className="card max-w-2xl p-8">
+      {/* Main Form Card */}
+      <form onSubmit={handleSubmit} className="card p-6 space-y-6">
         {error && (
-          <div className="mb-4 rounded-xl bg-rose-50 px-4 py-3 text-sm text-rose-700">
-            {error}
+          <div className="rounded-md bg-rose-50 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-900/50 p-3 text-sm text-rose-800 dark:text-rose-400 flex items-center gap-2 font-medium animate-fadeIn">
+            <AlertCircle size={16} />
+            <span>{error}</span>
           </div>
         )}
 
         <div className="grid gap-5 sm:grid-cols-2">
           <div>
-            <label className="mb-1 block text-sm font-medium">
-              Product Name <span className="text-rose-500">*</span>
+            <label className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300">
+              Product Name <span className="text-rose-600 dark:text-rose-500">*</span>
             </label>
             <input
               className="input"
               name="name"
-              placeholder="e.g. Wireless Mouse"
+              placeholder="e.g. Ergonomic Mouse"
               value={form.name}
               onChange={handleChange}
               required
@@ -83,13 +98,13 @@ export default function AddProductPage() {
           </div>
 
           <div>
-            <label className="mb-1 block text-sm font-medium">
-              SKU <span className="text-rose-500">*</span>
+            <label className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300">
+              SKU Code <span className="text-rose-600 dark:text-rose-500">*</span>
             </label>
             <input
-              className="input"
+              className="input uppercase tracking-wider font-mono"
               name="sku"
-              placeholder="e.g. SKU-201"
+              placeholder="e.g. SKU-WM-001"
               value={form.sku}
               onChange={handleChange}
               required
@@ -97,7 +112,9 @@ export default function AddProductPage() {
           </div>
 
           <div>
-            <label className="mb-1 block text-sm font-medium">Barcode</label>
+            <label className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300">
+              Barcode / EAN
+            </label>
             <input
               className="input"
               name="barcode"
@@ -108,22 +125,24 @@ export default function AddProductPage() {
           </div>
 
           <div>
-            <label className="mb-1 block text-sm font-medium">Category</label>
+            <label className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300">
+              Category
+            </label>
             <input
               className="input"
               name="category"
-              placeholder="e.g. Accessories"
+              placeholder="e.g. Peripherals"
               value={form.category}
               onChange={handleChange}
             />
           </div>
 
           <div>
-            <label className="mb-1 block text-sm font-medium">
-              Price (₹) <span className="text-rose-500">*</span>
+            <label className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300">
+              Base Price (₹) <span className="text-rose-600 dark:text-rose-500">*</span>
             </label>
             <input
-              className="input"
+              className="input font-medium"
               type="number"
               name="price"
               placeholder="e.g. 799"
@@ -136,8 +155,8 @@ export default function AddProductPage() {
           </div>
 
           <div>
-            <label className="mb-1 block text-sm font-medium">
-              Initial Stock <span className="text-rose-500">*</span>
+            <label className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300">
+              Initial Stock <span className="text-rose-600 dark:text-rose-500">*</span>
             </label>
             <input
               className="input"
@@ -152,8 +171,8 @@ export default function AddProductPage() {
           </div>
 
           <div>
-            <label className="mb-1 block text-sm font-medium">
-              GST Rate (%)
+            <label className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300">
+              GST Tax Rate (%)
             </label>
             <input
               className="input"
@@ -168,8 +187,8 @@ export default function AddProductPage() {
           </div>
 
           <div>
-            <label className="mb-1 block text-sm font-medium">
-              Discount (%)
+            <label className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300">
+              Promotional Discount (%)
             </label>
             <input
               className="input"
@@ -184,9 +203,14 @@ export default function AddProductPage() {
           </div>
         </div>
 
-        <div className="mt-6 flex gap-3">
-          <button type="submit" disabled={loading} className="btn-primary">
-            {loading ? "Saving..." : "Add Product"}
+        {/* Action Buttons */}
+        <div className="pt-4 border-t border-slate-200 dark:border-slate-800 flex items-center gap-2">
+          <button
+            type="submit"
+            disabled={loading}
+            className="btn-primary"
+          >
+            {loading ? "Registering..." : "Save Product"}
           </button>
           <button
             type="button"

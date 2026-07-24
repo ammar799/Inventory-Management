@@ -1,103 +1,179 @@
-import axios from "axios";
-import type {
-  DashboardSummary,
-  InventoryAlert,
-  Order,
-  Product,
-  User,
-} from "../types";
+import { UserRepository } from "../repositories/UserRepository";
+import { ProductRepository } from "../repositories/ProductRepository";
+import { OrderRepository } from "../repositories/OrderRepository";
+import type { DashboardSummary, InventoryAlert, Order, Product, User } from "../types";
 
-const api = axios.create({
-  baseURL: import.meta.env.VITE_API_URL || "http://localhost:5000/api",
-  headers: { "Content-Type": "application/json" },
-});
-
-api.interceptors.request.use((config) => {
-  const token = localStorage.getItem("pos-token");
-  if (token) {
-    config.headers.Authorization = `Bearer ${token}`;
-  }
-  return config;
-});
+// Simulate network latency (300ms)
+const delay = (ms = 300) => new Promise((res) => setTimeout(res, ms));
 
 export const authApi = {
   login: async (email: string, password: string): Promise<User> => {
-    const { data } = await api.post("/auth/login", { email, password });
-    if (data?.token) localStorage.setItem("pos-token", data.token);
-    return data;
+    await delay();
+    const user = await UserRepository.findByEmail(email);
+    if (!user || user.password !== password) {
+      throw new Error("Invalid email or password");
+    }
+    const { password: _, ...safeUser } = user;
+    
+    // Simulate token for persistence
+    const token = `fake-jwt-token-${safeUser.id}`;
+    localStorage.setItem("session_token", token);
+    localStorage.setItem("session_user_id", safeUser.id);
+    
+    return { ...safeUser, token };
   },
 
-  signup: async (payload: {
-    name: string;
-    email: string;
-    password: string;
-    role: string;
-    storeId: string;
-  }): Promise<User> => {
-    const { data } = await api.post("/auth/signup", payload);
-    return data;
+  signup: async (payload: { name: string; email: string; password: string; role: string; storeId: string; }): Promise<User> => {
+    await delay();
+    const user = await UserRepository.create(payload);
+    
+    const token = `fake-jwt-token-${user.id}`;
+    localStorage.setItem("session_token", token);
+    localStorage.setItem("session_user_id", user.id);
+    
+    return { ...user, token };
   },
 
-  logout: () => {
-    localStorage.removeItem("pos-token");
+  logout: async (): Promise<void> => {
+    await delay(100);
+    localStorage.removeItem("session_token");
+    localStorage.removeItem("session_user_id");
+  },
+
+  getMe: async (): Promise<User> => {
+    await delay();
+    const token = localStorage.getItem("session_token");
+    const userId = localStorage.getItem("session_user_id");
+    if (!token || !userId) {
+      throw new Error("Not logged in");
+    }
+    const user = await UserRepository.getById(userId);
+    if (!user) throw new Error("User not found");
+    return { ...user, token };
   },
 };
 
 export const dashboardApi = {
   getSummary: async (): Promise<DashboardSummary> => {
-    const { data } = await api.get("/dashboard/summary");
-    return data;
+    await delay();
+    const orders = await OrderRepository.getAll();
+    const products = await ProductRepository.getAll();
+    
+    const totalSales = orders.reduce((sum, o) => sum + o.total, 0);
+    const totalOrders = orders.length;
+    const lowStockCount = products.filter(p => p.stock <= 10).length;
+    
+    return {
+      totalSales,
+      totalOrders,
+      lowStockCount,
+      activeCashiers: 1, // Simulated active session count
+    };
   },
 };
 
 export const productApi = {
-  getAll: async (): Promise<Product[]> => {
-    const { data } = await api.get("/products");
-    return data;
+  getAll: async (
+    page?: number,
+    limit?: number,
+    category?: string
+  ): Promise<Product[] | { products: Product[]; page: number; totalPages: number; totalItems: number }> => {
+    await delay();
+    let products = await ProductRepository.getAll();
+    
+    if (category && category !== "All") {
+      products = products.filter(p => p.category === category);
+    }
+    
+    if (page && limit) {
+      const startIndex = (page - 1) * limit;
+      const paginated = products.slice(startIndex, startIndex + limit);
+      return {
+        products: paginated,
+        page,
+        totalPages: Math.ceil(products.length / limit) || 1,
+        totalItems: products.length,
+      };
+    }
+    
+    return products;
   },
 
   search: async (query: string): Promise<Product[]> => {
-    const { data } = await api.get(
-      `/products/search?q=${encodeURIComponent(query)}`,
+    await delay();
+    const products = await ProductRepository.getAll();
+    const q = query.toLowerCase().trim();
+    if (!q) return products;
+    return products.filter(p => 
+      p.name.toLowerCase().includes(q) || 
+      p.sku.toLowerCase().includes(q) || 
+      p.category?.toLowerCase().includes(q)
     );
-    return data;
   },
 
   create: async (payload: Omit<Product, "id">): Promise<Product> => {
-    const { data } = await api.post("/products", payload);
-    return data;
+    await delay();
+    return ProductRepository.create(payload);
   },
 
   getById: async (id: string): Promise<Product> => {
-    const { data } = await api.get(`/products/${id}`);
-    return data;
+    await delay();
+    const product = await ProductRepository.getById(id);
+    if (!product) throw new Error("Product not found");
+    return product;
   },
 
   update: async (id: string, payload: Partial<Product>): Promise<Product> => {
-    const { data } = await api.put(`/products/${id}`, payload);
-    return data.product || data;
+    await delay();
+    return ProductRepository.update(id, payload);
   },
 
   delete: async (id: string): Promise<void> => {
-    await api.delete(`/products/${id}`);
+    await delay();
+    return ProductRepository.delete(id);
   },
 };
 
 export const orderApi = {
-  create: async (payload: unknown) => {
-    const { data } = await api.post("/orders", payload);
-    return data;
+  create: async (payload: any) => {
+    await delay();
+    return OrderRepository.create(payload);
   },
 
-  getAll: async (): Promise<Order[]> => {
-    const { data } = await api.get("/orders");
-    return data;
+  getAll: async (
+    page?: number,
+    limit?: number
+  ): Promise<Order[] | { orders: Order[]; page: number; totalPages: number; totalItems: number }> => {
+    await delay();
+    const orders = await OrderRepository.getAll();
+    
+    if (page && limit) {
+      const startIndex = (page - 1) * limit;
+      const paginated = orders.slice(startIndex, startIndex + limit);
+      return {
+        orders: paginated,
+        page,
+        totalPages: Math.ceil(orders.length / limit) || 1,
+        totalItems: orders.length,
+      };
+    }
+    
+    return orders;
   },
 };
 
 export const inventoryApi = {
   getAlerts: async (): Promise<InventoryAlert[]> => {
-    const { data } = await api.get("/inventory/alerts");
-    return data;
+    await delay();
+    const products = await ProductRepository.getAll();
+    return products
+      .filter(p => p.stock <= 10)
+      .map(p => ({
+        id: p.id,
+        sku: p.sku,
+        name: p.name,
+        stock: p.stock,
+        reorderPoint: 10
+      }));
   },
 };

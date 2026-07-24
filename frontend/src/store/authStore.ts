@@ -6,7 +6,8 @@ interface AuthState {
   user: User | null;
   loading: boolean;
   login: (email: string, password: string) => Promise<void>;
-  logout: () => void;
+  logout: () => Promise<void>;
+  checkAuth: () => Promise<void>;
 }
 
 export const useAuthStore = create<AuthState>((set) => ({
@@ -17,7 +18,6 @@ export const useAuthStore = create<AuthState>((set) => ({
     set({ loading: true });
     try {
       const user = await authApi.login(email, password);
-      if (user?.token) localStorage.setItem("pos-token", user.token);
       set({ user, loading: false });
     } catch (err) {
       set({ loading: false });
@@ -25,8 +25,22 @@ export const useAuthStore = create<AuthState>((set) => ({
     }
   },
 
-  logout: () => {
-    authApi.logout();
-    set({ user: null });
+  logout: async () => {
+    try {
+      await authApi.logout();
+    } catch (err) {
+      console.error("Logout error", err);
+    } finally {
+      set({ user: null });
+    }
+  },
+
+  checkAuth: async () => {
+    try {
+      const user = await authApi.getMe();
+      set({ user });
+    } catch {
+      set({ user: null });
+    }
   },
 }));

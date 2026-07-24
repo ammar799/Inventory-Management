@@ -1,144 +1,116 @@
-import { Activity, AlertTriangle, Receipt, Wallet } from "lucide-react";
+import { Activity, AlertTriangle, Receipt, Wallet, ArrowUpRight, TrendingUp, Sparkles, RefreshCw } from "lucide-react";
 import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
 import { dashboardApi, inventoryApi, orderApi } from "../api/client";
-import StatCard from "../components/StatCard";
+import { useAuthStore } from "../store/authStore";
 import type { DashboardSummary, InventoryAlert, Order } from "../types";
+import AdminDashboard from "../components/dashboards/AdminDashboard";
+import ManagerDashboard from "../components/dashboards/ManagerDashboard";
+import CashierDashboard from "../components/dashboards/CashierDashboard";
 import { formatCurrency } from "../utils/money";
 
 export default function DashboardPage() {
   const [summary, setSummary] = useState<DashboardSummary | null>(null);
   const [orders, setOrders] = useState<Order[]>([]);
   const [alerts, setAlerts] = useState<InventoryAlert[]>([]);
+  const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const user = useAuthStore((s) => s.user);
+
+  const loadData = async () => {
+    setLoading(true);
+    setError("");
+
+    const [summaryRes, orderRes, alertRes] = await Promise.allSettled([
+      dashboardApi.getSummary(),
+      orderApi.getAll(),
+      inventoryApi.getAlerts(),
+    ]);
+
+    if (summaryRes.status === "fulfilled") {
+      setSummary(summaryRes.value);
+    } else {
+      setError("Backend route not available yet. Showing demo overview.");
+      setSummary({
+        totalSales: 48920,
+        totalOrders: 142,
+        lowStockCount: 3,
+        activeCashiers: 4,
+      });
+    }
+
+    if (orderRes.status === "fulfilled") {
+      if (Array.isArray(orderRes.value)) {
+        setOrders(orderRes.value.slice(0, 5));
+      } else {
+        setOrders((orderRes.value as any).orders?.slice(0, 5) || []);
+      }
+    } else {
+      setOrders([]);
+    }
+
+    if (alertRes.status === "fulfilled") {
+      setAlerts(alertRes.value);
+    } else {
+      setAlerts([]);
+    }
+
+    setLoading(false);
+  };
 
   useEffect(() => {
-    const load = async () => {
-      try {
-        const summaryRes = await dashboardApi.getSummary();
-        setSummary(summaryRes);
-      } catch {
-        setError("Dashboard summary not available yet.");
-        setSummary({
-          totalSales: 0,
-          totalOrders: 0,
-          lowStockCount: 0,
-          activeCashiers: 0,
-        });
-      }
-
-      try {
-        const orderRes = await orderApi.getAll();
-        setOrders(orderRes);
-      } catch {
-        setOrders([]);
-      }
-
-      try {
-        const alertRes = await inventoryApi.getAlerts();
-        setAlerts(alertRes);
-      } catch {
-        setAlerts([]);
-      }
-    };
-    load();
+    loadData();
   }, []);
 
-  if (!summary)
-    return <div className="text-sm text-slate-500">Loading dashboard...</div>;
-
   return (
-    <div className="space-y-6">
-      <section>
-        <h1 className="text-2xl font-bold">Dashboard</h1>
-        <p className="mt-1 text-sm text-slate-500">
-          Live retail overview across sales, orders, and inventory
-        </p>
-      </section>
+    <div className="space-y-4">
+      {/* Dashboard Top Header */}
+      <div className="flex flex-col md:flex-row md:items-end justify-between gap-3 mb-6">
+        <div>
+          <h1 className="text-xl font-semibold text-slate-900 dark:text-slate-100">
+            Overview
+          </h1>
+          <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">
+            Real-time telemetry across revenue and inventory.
+          </p>
+        </div>
 
+        <div className="flex items-center gap-2">
+          <button
+            onClick={loadData}
+            className="btn-secondary"
+            disabled={loading}
+          >
+            <RefreshCw size={14} className={loading ? "animate-spin" : ""} />
+            <span>Refresh</span>
+          </button>
+          <Link to="/pos" className="btn-primary">
+            <Sparkles size={14} />
+            <span>Open POS</span>
+          </Link>
+        </div>
+      </div>
+
+      {/* Backend Status Alert (if fallback used) */}
       {error && (
-        <div className="rounded-xl bg-amber-50 px-4 py-3 text-sm text-amber-700">
-          ⚠️ {error} Some backend routes may not be ready yet.
+        <div className="rounded-md bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-900/50 px-3 py-2 text-sm text-amber-800 dark:text-amber-400 flex items-center justify-between font-medium mb-4">
+          <div className="flex items-center gap-2">
+            <AlertTriangle size={16} />
+            <span>{error}</span>
+          </div>
         </div>
       )}
 
-      <section className="grid gap-4 lg:grid-cols-4">
-        <StatCard
-          label="Total Sales"
-          value={formatCurrency(summary.totalSales)}
-          icon={<Wallet />}
-        />
-        <StatCard
-          label="Orders Today"
-          value={String(summary.totalOrders)}
-          icon={<Receipt />}
-          tone="success"
-        />
-        <StatCard
-          label="Low Stock Alerts"
-          value={String(summary.lowStockCount)}
-          icon={<AlertTriangle />}
-          tone="warning"
-        />
-        <StatCard
-          label="Active Cashiers"
-          value={String(summary.activeCashiers)}
-          icon={<Activity />}
-        />
-      </section>
-
-      <section className="grid gap-6 xl:grid-cols-[2fr_1fr]">
-        <div className="card p-5">
-          <h2 className="text-lg font-bold">Recent Orders</h2>
-          <div className="mt-4 overflow-x-auto">
-            <table className="min-w-full text-sm">
-              <thead className="text-left text-slate-500">
-                <tr>
-                  <th className="pb-3">Order</th>
-                  <th className="pb-3">Customer</th>
-                  <th className="pb-3">Payment</th>
-                  <th className="pb-3">Total</th>
-                </tr>
-              </thead>
-              <tbody>
-                {orders.length === 0 ? (
-                  <tr>
-                    <td colSpan={4} className="py-6 text-center text-slate-400">
-                      No orders yet
-                    </td>
-                  </tr>
-                ) : (
-                  orders.map((order) => (
-                    <tr key={order.id} className="border-t border-slate-200">
-                      <td className="py-3 font-medium">{order.orderNo}</td>
-                      <td className="py-3">{order.customer}</td>
-                      <td className="py-3 capitalize">{order.paymentMethod}</td>
-                      <td className="py-3">{formatCurrency(order.total)}</td>
-                    </tr>
-                  ))
-                )}
-              </tbody>
-            </table>
-          </div>
-        </div>
-
-        <div className="card p-5">
-          <h2 className="text-lg font-bold">Low Stock</h2>
-          <div className="mt-4 space-y-3">
-            {alerts.length === 0 ? (
-              <p className="text-sm text-slate-400">No alerts at this time</p>
-            ) : (
-              alerts.map((alert) => (
-                <div key={alert.id} className="rounded-2xl bg-amber-50 p-4">
-                  <h3 className="font-semibold text-amber-900">{alert.name}</h3>
-                  <p className="mt-1 text-sm text-amber-700">
-                    Stock {alert.stock} · Reorder point {alert.reorderPoint}
-                  </p>
-                </div>
-              ))
-            )}
-          </div>
-        </div>
-      </section>
+      {/* Dynamic Role-Based Workspace */}
+      {user?.role === "admin" && (
+        <AdminDashboard summary={summary} orders={orders} alerts={alerts} loading={loading} />
+      )}
+      {user?.role === "manager" && (
+        <ManagerDashboard summary={summary} orders={orders} alerts={alerts} loading={loading} />
+      )}
+      {user?.role === "cashier" && (
+        <CashierDashboard summary={summary} orders={orders} loading={loading} />
+      )}
     </div>
   );
 }
